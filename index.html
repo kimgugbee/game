@@ -23,4 +23,4 @@ const root=document.getElementById('games');
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 for(const game of games){const a=el('a','game');a.href=game.path;const art=el('div','art');art.setAttribute('aria-hidden','true');for(const face of game.art)art.append(el('div','playing',face));const d=el('div','details');d.append(el('span','tag',game.category+' · '+game.mode),el('h3','',game.title),el('span','eyebrow',game.english),el('p','',game.description));const cta=el('div','cta');cta.append(el('span','','게임 시작'),el('span','','→'));d.append(cta);a.append(art,d);root.append(a)}
 document.getElementById('count').textContent=games.length+'개의 게임';
-</script></body></html>
+</script><script src="./assets/affiliate.js"></script></body></html>

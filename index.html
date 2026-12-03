@@ -7,7 +7,7 @@
 <body><header><a href="./">MINI GAME LAB</a><span>PLAY · THINK · REPEAT</span></header>
 <main><section class="hero"><div class="eyebrow">THE GAME COLLECTION</div><h1>작은 게임,<br>새로운 도전.</h1><p>기억력과 추리력, 전략을 시험하는 미니게임을 즐겨보세요.</p></section>
 <section aria-labelledby="games-title"><div class="section"><h2 id="games-title">전체 게임</h2><span id="count"></span></div><div id="games" class="games"></div><noscript><p><a href="./memory-poker/">메모리 포커 플레이</a></p></noscript></section>
-<p class="more">10개의 미니게임에 도전하고 개인 최고 기록을 갱신해 보세요.</p></main><footer>MINI GAME LAB · kimgugbee</footer>
+<p class="more">9개의 미니게임에 도전하고 개인 최고 기록을 갱신해 보세요.</p></main><footer>MINI GAME LAB · kimgugbee</footer>
 <script>
 // 새 게임은 이 배열에 추가합니다. 경로는 저장소 루트 기준 상대 경로입니다.
 const games=[{title:'메모리 포커',english:'MEMORY POKER',description:'16장의 카드 위치를 기억하고, 공용 카드 3장과 조합해 최고의 포커 패를 완성하세요.',category:'기억력 · 전략',mode:'1~20인 화면 공유',path:'./memory-poker/',art:['A♠','K♥','Q♣']},{"title":"5분 생존","english":"SURVIVAL","description":"자동 공격과 스킬 성장으로 5분간 생존하세요.","category":"액션 · 로그라이크","mode":"1인 플레이","path":"./arcade/?game=survival","art":["⚔","✦","♥"]},
@@ -17,7 +17,6 @@ const games=[{title:'메모리 포커',english:'MEMORY POKER',description:'16장
 {"title":"블록 퍼즐","english":"BLOCK PUZZLE","description":"블록을 배치해 가로 세로 줄을 제거하세요.","category":"전략 · 퍼즐","mode":"1인 플레이","path":"./arcade/?game=blocks","art":["▦","▣","▥"]},
 {"title":"에임 트레이닝","english":"AIM TRAINER","description":"30초 동안 표적을 빠르고 정확하게 맞히세요.","category":"반응속도","mode":"1인 플레이","path":"./arcade/?game=aim","art":["◎","⊙","◉"]},
 {"title":"2048","english":"2048","description":"같은 숫자를 합쳐 높은 숫자에 도전하세요.","category":"숫자 · 퍼즐","mode":"1인 플레이","path":"./arcade/?game=numbers","art":["2","4","8"]},
-{"title":"로그라이크 카드 배틀","english":"CARD BATTLE","description":"카드를 사용하고 덱을 성장시켜 던전을 정복하세요.","category":"전략 · 카드","mode":"1인 플레이","path":"./arcade/?game=cards","art":["⚔","♥","♜"]},
 {"title":"타워 디펜스","english":"TOWER DEFENSE","description":"타워를 설치하고 15개의 웨이브를 방어하세요.","category":"전략 · 방어","mode":"1인 플레이","path":"./arcade/?game=defense","art":["♜","♟","✦"]}];
 const root=document.getElementById('games');
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}

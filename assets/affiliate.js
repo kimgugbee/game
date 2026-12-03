@@ -1,7 +1,5 @@
 (()=>{'use strict';
-const KEY='mini-game-coupang-click-v1', DAY=86400000, URL='https://link.coupang.com/a/jbL7I8Xhlc';
-let clicked=0,timer=0;
-try{clicked=Number(localStorage.getItem(KEY))||0}catch(e){}
+const URL='https://link.coupang.com/a/jbL7I8Xhlc';
 const css=document.createElement('style');css.textContent=`
 body.mgl-ad-bottom{padding-bottom:var(--mgl-ad-height,120px)}
 .mgl-affiliate{box-sizing:border-box;position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;gap:6px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#203231;color:#f4f0e6;border-top:1px solid #58716b;text-align:left;font:13px/1.45 system-ui;box-shadow:0 -3px 15px #0003}
@@ -24,10 +22,8 @@ const notice=document.createElement('p');notice.textContent='이 사이트는 �
 const center=document.createElement('div');center.className='mgl-ad-center';const title=document.createElement('div');title.className='mgl-ad-title';title.textContent='쿠팡 쇼핑';center.append(title,link);ad.append(tag,center,notice);document.body.append(ad);
 const main=document.querySelector('main');
 function sync(){
-  clearTimeout(timer);
-  const remaining=DAY-(Date.now()-clicked);
   const full=!!document.fullscreenElement||!!document.querySelector('.survival-full');
-  const visible=remaining<=0&&!full;
+  const visible=!full;
   ad.hidden=!visible;
   document.body.classList.remove('mgl-ad-visible');
   document.documentElement.classList.remove('mgl-ad-active');
@@ -39,8 +35,6 @@ function sync(){
   if(side){ad.style.setProperty('--mgl-ad-left',Math.round(rect.right+20)+'px');ad.style.setProperty('--mgl-ad-width',Math.min(300,available)+'px')}
   document.body.classList.toggle('mgl-ad-bottom',visible&&!side);
   if(visible&&!side)document.body.style.setProperty('--mgl-ad-height',Math.ceil(ad.getBoundingClientRect().height)+'px');
-  if(remaining>0)timer=setTimeout(sync,remaining+100);
 }
-link.addEventListener('click',e=>{if(!e.isTrusted)return;clicked=Date.now();try{localStorage.setItem(KEY,String(clicked))}catch(e){}setTimeout(sync,0)});
-window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){try{clicked=Number(localStorage.getItem(KEY))||0}catch(err){}sync()}});window.addEventListener('pageshow',sync);window.addEventListener('resize',sync);document.addEventListener('fullscreenchange',sync);if(main)new MutationObserver(sync).observe(main,{attributes:true,attributeFilter:['class']});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!ad.hidden&&!ad.classList.contains('mgl-side'))document.body.style.setProperty('--mgl-ad-height',Math.ceil(ad.getBoundingClientRect().height)+'px')}).observe(ad);sync();
+window.addEventListener('pageshow',sync);window.addEventListener('resize',sync);document.addEventListener('fullscreenchange',sync);if(main)new MutationObserver(sync).observe(main,{attributes:true,attributeFilter:['class']});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!ad.hidden&&!ad.classList.contains('mgl-side'))document.body.style.setProperty('--mgl-ad-height',Math.ceil(ad.getBoundingClientRect().height)+'px')}).observe(ad);sync();
 })();

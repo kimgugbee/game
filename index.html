@@ -42,4 +42,4 @@ defense:'<path d="M0 30h80v58h85V43h75" fill="none" stroke="#525c76" stroke-widt
 };const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 240 120');svg.setAttribute('aria-hidden','true');svg.innerHTML='<rect width="240" height="120" fill="#10172a"/><path d="M0 110H240M0 10H240" stroke="#35415d" stroke-width="1"/>'+(shapes[id]||'');return svg}
 for(const game of games){const a=el('a','game');a.href=game.path;const art=el('div','art');art.setAttribute('aria-hidden','true');art.append(cabinetArt(game));const d=el('div','details');d.append(el('span','tag',game.category+' · '+game.mode),el('h3','',game.title),el('span','eyebrow',game.english),el('p','',game.description));const cta=el('div','cta');cta.append(el('span','','PLAY GAME'),el('span','','▶'));d.append(cta);a.append(art,d);root.append(a)}
 document.getElementById('count').textContent=games.length+'개의 게임';
-</script><script src="./assets/affiliate.js"></script></body></html>
+</script></body></html>

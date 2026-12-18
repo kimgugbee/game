@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10101c">
+<title>궤도 채굴 | RETRO ARCADE</title>
+<style>
+:root{color-scheme:dark;--gold:#ffcf65;--cyan:#76e5e1;--pink:#ff759e;--line:#414966}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#282440,transparent 55%),#10101c;color:#f6f1df;font:15px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px 20px 28px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;border-bottom:1px solid var(--line);padding:0 0 12px}header a{color:var(--cyan);text-decoration:none;font-weight:700;font-size:14px}
+h1{font-size:clamp(25px,6vw,38px);margin:0;color:var(--gold);text-shadow:2px 2px #713b55}.sub{color:#aeb5cd;font:12px monospace;letter-spacing:.15em}.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 9px}.stat{background:#1c2035;border:1px solid var(--line);padding:7px 8px;text-align:center}.stat small{display:block;font-size:11px;color:#aeb5cd}.stat strong{font:bold clamp(15px,4vw,22px) monospace;color:var(--cyan);white-space:nowrap}.stat:first-child strong{color:var(--gold)}#shield{color:var(--pink)}
+.stage{position:relative;max-width:480px;margin:auto;aspect-ratio:1;border:2px solid #495472;box-shadow:4px 4px #080912;background:#0c1223;overflow:hidden}canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0c1223c9;gap:12px}.overlay[hidden]{display:none}.overlay h2{margin:0;color:var(--gold);font-size:clamp(25px,7vw,36px);line-height:1.15}.overlay p{margin:0;color:#d4d8e8;font-size:14px}.overlay button{margin:4px auto 0;min-width:150px;background:var(--gold);color:#17182a;border-color:#ffe6a8;font-weight:800}
+button{border:1px solid #687397;border-radius:4px;background:#272e49;color:#f6f1df;font:inherit;padding:11px 8px;box-shadow:0 3px #080912;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 1px #080912}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.controls{max-width:480px;margin:13px auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.controls button{font-weight:750;min-height:50px}.controls small{display:block;font-size:11px;font-weight:400;color:#bec5d8}.secondary{max-width:480px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.secondary button{padding:7px 12px}.best{font-size:13px;color:#d4d8e8}.best strong{color:var(--gold);font-family:monospace}.guide{max-width:480px;margin:18px auto 0;padding:12px 14px;border:1px solid var(--line);background:#1c2035}.guide p{margin:4px 0;font-size:13px;color:#c9cfe0}.guide b{color:var(--gold)}@media(max-width:420px){main{padding:12px 12px 24px}.hud{gap:4px}.stat{padding:5px 3px}.controls button{font-size:13px}.guide{margin-top:14px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="sub">ORBIT MINER</div><h1>궤도 채굴</h1></div><a href="../">← 게임 목록</a></header>
+<div class="hud"><div class="stat"><small>점수</small><strong id="score">0</strong></div><div class="stat"><small>남은 시간</small><strong id="time">60</strong></div><div class="stat"><small>실드</small><strong id="shield">♥♥♥</strong></div><div class="stat"><small>연속 채굴</small><strong id="combo">×1</strong></div></div>
+<div class="stage"><canvas id="board" width="480" height="480" aria-label="세 개의 원형 궤도에서 우주선을 조종하는 게임"></canvas><div id="overlay" class="overlay"><h2 id="headline">채굴 시작!</h2><p id="message">60초 동안 금빛 광석을 모으세요.<br>분홍색 운석을 피하며 궤도를 바꾸세요.</p><button id="action">게임 시작</button></div></div>
+<div class="controls"><button id="in">↑ 안쪽 궤도<small>↑ / W</small></button><button id="reverse">↻ 방향 전환<small>Space</small></button><button id="out">↓ 바깥 궤도<small>↓ / S</small></button></div>
+<div class="secondary"><div class="best">최고 기록 <strong id="best">0</strong></div><button id="pause" disabled>일시정지</button></div>
+<div class="guide"><p><b>조작법</b> · 우주선은 자동으로 회전합니다. 궤도를 옮기거나 회전 방향을 바꿔 운석을 피하세요.</p><p>금빛 광석을 연속으로 모으면 최대 5배 점수를 얻습니다. 운석에 닿으면 실드가 1개 감소하고 연속 보너스가 초기화됩니다.</p><p>60초가 지나거나 실드가 모두 소진되면 종료됩니다. P 또는 Esc로 일시정지할 수 있습니다.</p></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('board'), ctx=canvas.getContext('2d');
+const TAU=Math.PI*2, C=240, rings=[76,128,180];
+let state='ready', score=0, shield=3, combo=1, remaining=60, elapsed=0, lane=1, radius=rings[1], angle=-Math.PI/2, direction=1, grace=0, rocks=[], crystal=null, particles=[], flash=0, last=0, level=1;
+let best=0;try{best=Math.max(0,Number(localStorage.getItem('orbit-miner-best'))||0)}catch{}
+$('best').textContent=best;
+const polar=(r,a)=>({x:C+r*Math.cos(a),y:C+r*Math.sin(a)});
+const angular=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+const near=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+const rand=(min,max)=>min+Math.random()*(max-min);
+const stars=Array.from({length:100},()=>({x:rand(0,480),y:rand(0,480),s:rand(.5,1.75),a:rand(.15,.65)}));
+function spawnRock(){
+  const l=Math.floor(Math.random()*3);let a=angle+rand(1.1,TAU-1.1);
+  for(let i=0;i<12&&crystal&&l===crystal.l&&angular(a,crystal.a)<.55;i++)a=angle+rand(1.1,TAU-1.1);
+  rocks.push({l,a,v:(Math.random()<.5?-1:1)*rand(.26,.62),spin:rand(0,TAU)});
+}
+function spawnCrystal(){
+  // Choose the safest of several random points, away from the ship and debris.
+  let chosen=null,bestClear=-1;
+  for(let i=0;i<36;i++){
+    const l=(lane+1+Math.floor(Math.random()*2))%3,a=angle+rand(.65,TAU-.65);
+    const p=polar(rings[l],a);
+    const clearance=Math.min(...rocks.map(r=>{const q=polar(rings[r.l],r.a);return Math.hypot(p.x-q.x,p.y-q.y)}),999);
+    if(clearance>bestClear){chosen={l,a};bestClear=clearance}
+    if(clearance>48)break;
+  }
+  crystal=chosen;
+}
+function hud(){ $('score').textContent=score; $('time').textContent=Math.ceil(remaining);$('shield').textContent='♥'.repeat(shield)+'♡'.repeat(3-shield);$('combo').textContent='×'+combo; }
+function setOverlay(title,message,button){$('headline').textContent=title;$('message').textContent=message;$('action').textContent=button;$('overlay').hidden=false}
+function controls(){let active=state==='playing';$('in').disabled=!active||lane===0;$('out').disabled=!active||lane===2;$('reverse').disabled=!active;$('pause').disabled=state!=='playing'&&state!=='paused';$('pause').textContent=state==='paused'?'계속하기':'일시정지'}
+function initRound(){score=0;shield=3;combo=1;remaining=60;elapsed=0;lane=1;radius=rings[1];angle=-Math.PI/2;direction=1;grace=0;rocks=[];particles=[];flash=0;level=1;crystal=null;for(let i=0;i<4;i++)spawnRock();spawnCrystal();hud()}
+function start(){initRound();state='playing';$('overlay').hidden=true;controls()}
+function pause(){if(state==='playing'){state='paused';setOverlay('일시정지','준비되면 채굴을 계속하세요.','계속하기')}else if(state==='paused'){state='playing';$('overlay').hidden=true}controls()}
+function finish(){state='ended';const record=score>best;if(record){best=score;try{localStorage.setItem('orbit-miner-best',String(best))}catch{}$('best').textContent=best}setOverlay(record?'최고 기록 갱신!':shield?'채굴 완료!':'실드 소진',score+'점 · '+(60-Math.ceil(remaining))+'초 생존','다시 도전');controls()}
+function move(delta){if(state!=='playing')return;lane=Math.max(0,Math.min(2,lane+delta));controls()}
+function turn(){if(state==='playing')direction*=-1}
+function burst(p,color){for(let i=0;i<14;i++){const a=rand(0,TAU),v=rand(35,105);particles.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rand(.25,.55),color})}}
+function step(dt){
+  elapsed+=dt;remaining=Math.max(0,60-elapsed);grace=Math.max(0,grace-dt);flash=Math.max(0,flash-dt);
+  const nextLevel=1+Math.floor(elapsed/10);if(nextLevel>level&&remaining>0){level=nextLevel;spawnRock()}
+  angle+=direction*(1.62+elapsed*.006)*dt;
+  radius+=(rings[lane]-radius)*Math.min(1,dt*13);
+  const ship=polar(radius,angle);
+  for(const r of rocks){r.a+=r.v*(1+elapsed*.011)*dt;r.spin+=dt;
+    if(grace===0&&near(ship,polar(rings[r.l],r.a),19)){shield--;combo=1;grace=1.3;flash=.25;burst(ship,'#ff759e');if(shield===0){hud();finish();return}}
+  }
+  if(crystal&&near(ship,polar(rings[crystal.l],crystal.a),18)){score+=100*combo;combo=Math.min(5,combo+1);burst(ship,'#ffcf65');spawnCrystal()}
+  particles=particles.filter(p=>p.t>0);for(const p of particles){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  hud();if(remaining<=0)finish();
+}
+function draw(){
+  ctx.fillStyle='#0b1122';ctx.fillRect(0,0,480,480);
+  for(const s of stars){ctx.globalAlpha=s.a;ctx.fillStyle='#a6bcdf';ctx.fillRect(s.x,s.y,s.s,s.s)}ctx.globalAlpha=1;
+  const glow=ctx.createRadialGradient(C,C,0,C,C,205);glow.addColorStop(0,'#54376b44');glow.addColorStop(1,'#10172a00');ctx.fillStyle=glow;ctx.fillRect(0,0,480,480);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(C,C,rings[i],0,TAU);ctx.strokeStyle=i===lane?'#76e5e1':'#414966';ctx.globalAlpha=i===lane?.65:.8;ctx.lineWidth=i===lane?2:1;ctx.setLineDash([5,8]);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1;
+  const sun=ctx.createRadialGradient(C-12,C-12,3,C,C,42);sun.addColorStop(0,'#ffcf65');sun.addColorStop(.4,'#bb6a94');sun.addColorStop(1,'#352e59');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(C,C,42,0,TAU);ctx.fill();ctx.strokeStyle='#ffcf6544';ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#f6f1df';ctx.font='bold 11px monospace';ctx.fillText('SECTOR',C,C-4);ctx.font='bold 20px monospace';ctx.fillText(String(level).padStart(2,'0'),C,C+17);
+  for(const r of rocks){const p=polar(rings[r.l],r.a);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.spin);ctx.shadowBlur=12;ctx.shadowColor='#ff759e';ctx.fillStyle='#ff759e';ctx.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8,rr=i%2?9:13;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#8a435c';ctx.fillRect(-3,-3,6,6);ctx.restore()}
+  if(crystal){const p=polar(rings[crystal.l],crystal.a);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=18;ctx.shadowColor='#ffcf65';ctx.fillStyle='#ffcf65';ctx.fillRect(-8,-8,16,16);ctx.fillStyle='#fff3db';ctx.fillRect(-5,-5,5,5);ctx.restore()}
+  const p=polar(radius,angle);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle+(direction===1?Math.PI/2:-Math.PI/2));ctx.globalAlpha=grace>0&&Math.floor(grace*12)%2===0?.42:1;
+  ctx.shadowColor='#76e5e1';ctx.shadowBlur=12;ctx.fillStyle='#76e5e1';ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-11,-10);ctx.lineTo(-6,0);ctx.lineTo(-11,10);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff3db';ctx.fillRect(0,-2,6,4);ctx.fillStyle='#ffcf65';ctx.fillRect(-14,-3,6,6);ctx.restore();
+  for(const p of particles){ctx.globalAlpha=Math.min(1,p.t*3);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+  if(flash){ctx.strokeStyle='rgba(255,117,158,'+flash*3+')';ctx.lineWidth=12;ctx.strokeRect(0,0,480,480)}
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(state==='playing')step(dt);draw();requestAnimationFrame(loop)}
+$('action').addEventListener('click',()=>state==='paused'?pause():start());$('pause').addEventListener('click',pause);$('in').addEventListener('click',()=>move(-1));$('out').addEventListener('click',()=>move(1));$('reverse').addEventListener('click',turn);
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','w','s',' ','p','escape'].includes(k)){if(k===' '&&state!=='playing')return;e.preventDefault();if(k==='p'||k==='escape')pause();else if(k==='arrowup'||k==='w')move(-1);else if(k==='arrowdown'||k==='s')move(1);else if(k===' ')turn()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+initRound();controls();draw();requestAnimationFrame(loop);
+</script></body></html>
